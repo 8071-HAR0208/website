@@ -1,0 +1,91 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Page not found | Nix Hartogh"
+  description="The page you were looking for could not be found."
+>
+  <section class="not-found" aria-labelledby="not-found-title">
+    <p class="error-code" aria-hidden="true">404</p>
+    <h1 id="not-found-title">Page not found</h1>
+    <p class="message">
+      Looks like this link went off the map. The page may have moved or no longer exists.
+    </p>
+    <nav class="actions" aria-label="Helpful links">
+      <a class="action primary" href="/">Back to homepage <span aria-hidden="true">→</span></a>
+      <a class="action secondary" href="/contact">Get in touch</a>
+    </nav>
+  </section>
+</BaseLayout>
+
+<style>
+  .not-found {
+    align-items: center;
+    display: flex;
+    flex-direction: column;
+    margin: 4rem auto 5rem;
+    max-width: 34rem;
+    text-align: center;
+  }
+  .error-code {
+    color: #00e676;
+    font-size: clamp(5rem, 24vw, 9rem);
+    font-weight: 700;
+    letter-spacing: -0.12em;
+    line-height: 1;
+    margin: 0 0 1.25rem;
+    text-shadow: 0 0 40px rgb(0 230 118 / 18%);
+  }
+  .not-found h1 {
+    margin-bottom: 0.75rem;
+  }
+  .message {
+    color: #aaa;
+    max-width: 27rem;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    justify-content: center;
+    margin-top: 1rem;
+  }
+  .action {
+    align-items: center;
+    border: 1px solid #333;
+    border-radius: 8px;
+    display: inline-flex;
+    gap: 0.5rem;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0.55rem 1rem;
+    transition: border-color 180ms ease, background-color 180ms ease;
+  }
+  .action:hover {
+    border-color: #00e676;
+    text-decoration: none;
+  }
+  .primary {
+    background: #00e676;
+    border-color: #00e676;
+    color: #0a0a0a;
+    font-weight: 600;
+  }
+  .primary:hover {
+    background: #33eb91;
+    border-color: #33eb91;
+  }
+  .secondary {
+    color: #e0e0e0;
+  }
+  .action:focus-visible {
+    outline: 2px solid #00e676;
+    outline-offset: 3px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .action {
+      transition: none;
+    }
+  }
+</style>
