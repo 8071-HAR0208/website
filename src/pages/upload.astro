@@ -1,4 +1,6 @@
 ---
+import LanguageSelector from '../components/LanguageSelector.astro';
+
 const uploadOptions = [
   {
     name: "Nextcloud",
@@ -117,6 +119,12 @@ const uploadOptions = [
       header {
         text-align: center;
         margin-bottom: 34px;
+      }
+
+      .language-control {
+        display: flex;
+        justify-content: flex-end;
+        margin-bottom: 1rem;
       }
 
       h1 {
@@ -451,6 +459,9 @@ const uploadOptions = [
   <body>
     <main>
       <header>
+        <div class="language-control">
+          <LanguageSelector />
+        </div>
         <h1>Send a File to Nix Hartogh</h1>
 
         <p class="subtitle">

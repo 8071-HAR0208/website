@@ -1,0 +1,117 @@
+<div class="language-picker">
+  <label class="visually-hidden" for="site-language">Translate site</label>
+  <select id="site-language" aria-label="Translate site">
+    <option value="en">English</option>
+    <option value="ru">Русский</option>
+    <option value="ua">Українська</option>
+    <option value="tr">Türkçe</option>
+  </select>
+  <span id="translation-status" role="status" hidden></span>
+</div>
+<div id="google_translate_element" hidden></div>
+
+<style>
+  .language-picker {
+    display: flex;
+    align-items: center;
+  }
+  select {
+    appearance: none;
+    background: #111;
+    border: 1px solid #333;
+    border-radius: 4px;
+    color: #aaa;
+    cursor: pointer;
+    font: inherit;
+    font-size: 0.8rem;
+    padding: 0.35rem 0.5rem;
+  }
+  select:hover,
+  select:focus-visible {
+    border-color: #00e676;
+    color: #e0e0e0;
+  }
+  select:focus-visible {
+    outline: 2px solid #00e676;
+    outline-offset: 2px;
+  }
+  .visually-hidden {
+    clip: rect(0, 0, 0, 0);
+    clip-path: inset(50%);
+    height: 1px;
+    overflow: hidden;
+    position: absolute;
+    white-space: nowrap;
+    width: 1px;
+  }
+  #translation-status:not([hidden]) {
+    color: #f88;
+    font-size: 0.75rem;
+  }
+</style>
+
+<script is:inline>
+  (() => {
+    const selector = document.getElementById('site-language');
+    const status = document.getElementById('translation-status');
+    if (!(selector instanceof HTMLSelectElement) || !(status instanceof HTMLElement)) return;
+
+    const languages = { en: '', ru: 'ru', ua: 'uk', tr: 'tr' };
+    const errorMessages = {
+      en: 'Translation service unavailable.',
+      ru: 'Сервис перевода недоступен.',
+      ua: 'Служба перекладу недоступна.',
+      tr: 'Çeviri hizmeti kullanılamıyor.',
+    };
+    const savedLanguage = document.cookie
+      .split('; ')
+      .find((cookie) => cookie.startsWith('nixie-language='))
+      ?.split('=')[1];
+    let selectedLanguage = Object.hasOwn(languages, savedLanguage) ? savedLanguage : 'en';
+
+    selector.value = selectedLanguage;
+    document.documentElement.lang = selectedLanguage === 'ua' ? 'uk' : selectedLanguage;
+
+    const applyLanguage = () => {
+      const googleSelector = document.querySelector('.goog-te-combo');
+      if (!(googleSelector instanceof HTMLSelectElement)) return false;
+
+      googleSelector.value = languages[selectedLanguage];
+      googleSelector.dispatchEvent(new Event('change'));
+      return true;
+    };
+
+    selector.addEventListener('change', () => {
+      selectedLanguage = selector.value;
+      document.cookie = `nixie-language=${selectedLanguage}; path=/; max-age=31536000; SameSite=Lax`;
+      document.documentElement.lang = selectedLanguage === 'ua' ? 'uk' : selectedLanguage;
+      status.hidden = true;
+      applyLanguage();
+    });
+
+    window.googleTranslateElementInit = () => {
+      new google.translate.TranslateElement(
+        {
+          pageLanguage: 'en',
+          includedLanguages: 'ru,uk,tr',
+          autoDisplay: false,
+        },
+        'google_translate_element',
+      );
+
+      if (!applyLanguage()) {
+        status.textContent = errorMessages[selectedLanguage];
+        status.hidden = false;
+      }
+    };
+
+    const script = document.createElement('script');
+    script.src = 'https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';
+    script.async = true;
+    script.onerror = () => {
+      status.textContent = errorMessages[selectedLanguage];
+      status.hidden = false;
+    };
+    document.head.appendChild(script);
+  })();
+</script>
