@@ -2,9 +2,26 @@
   <label class="visually-hidden" for="site-language">Translate site</label>
   <select id="site-language" aria-label="Translate site">
     <option value="en">English</option>
+    <option value="af">Afrikaans</option>
+    <option value="ar">العربية</option>
+    <option value="hy">Հայերեն</option>
+    <option value="zh-CN">中文</option>
+    <option value="da">Dansk</option>
+    <option value="nl">Nederlands</option>
+    <option value="fil">Filipino</option>
+    <option value="fi">Suomi</option>
+    <option value="fr">Français</option>
+    <option value="de">Deutsch</option>
+    <option value="hi">हिन्दी</option>
+    <option value="it">Italiano</option>
+    <option value="ja">日本語</option>
+    <option value="lt">Lietuvių</option>
+    <option value="ps">پښتو</option>
     <option value="ru">Русский</option>
-    <option value="ua">Українська</option>
+    <option value="sv">Svenska</option>
     <option value="tr">Türkçe</option>
+    <option value="ua">Українська</option>
+    <option value="vi">Tiếng Việt</option>
   </select>
   <span id="translation-status" role="status" hidden></span>
 </div>
@@ -56,7 +73,29 @@
     const status = document.getElementById('translation-status');
     if (!(selector instanceof HTMLSelectElement) || !(status instanceof HTMLElement)) return;
 
-    const languages = { en: '', ru: 'ru', ua: 'uk', tr: 'tr' };
+    const languages = {
+      en: '',
+      af: 'af',
+      ar: 'ar',
+      hy: 'hy',
+      'zh-CN': 'zh-CN',
+      da: 'da',
+      nl: 'nl',
+      fil: 'tl',
+      fi: 'fi',
+      fr: 'fr',
+      de: 'de',
+      hi: 'hi',
+      it: 'it',
+      ja: 'ja',
+      lt: 'lt',
+      ps: 'ps',
+      ru: 'ru',
+      sv: 'sv',
+      tr: 'tr',
+      ua: 'uk',
+      vi: 'vi',
+    };
     const errorMessages = {
       en: 'Translation service unavailable.',
       ru: 'Сервис перевода недоступен.',
@@ -93,14 +132,14 @@
       new google.translate.TranslateElement(
         {
           pageLanguage: 'en',
-          includedLanguages: 'ru,uk,tr',
+          includedLanguages: Object.values(languages).filter(Boolean).join(','),
           autoDisplay: false,
         },
         'google_translate_element',
       );
 
       if (!applyLanguage()) {
-        status.textContent = errorMessages[selectedLanguage];
+        status.textContent = errorMessages[selectedLanguage] || errorMessages.en;
         status.hidden = false;
       }
     };
@@ -109,7 +148,7 @@
     script.src = 'https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';
     script.async = true;
     script.onerror = () => {
-      status.textContent = errorMessages[selectedLanguage];
+      status.textContent = errorMessages[selectedLanguage] || errorMessages.en;
       status.hidden = false;
     };
     document.head.appendChild(script);
