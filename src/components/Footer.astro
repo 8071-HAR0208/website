@@ -5,9 +5,14 @@ import SocialIcons from './SocialIcons.astro';
 <footer>
   <div class="footer-inner">
     <SocialIcons />
-    <p class="copyright">&copy; {new Date().getFullYear()} Nix Hartogh</p>
+    <p class="copyright">&copy; <span data-current-year>{new Date().getFullYear()}</span> Nix Hartogh</p>
   </div>
 </footer>
+
+<script>
+  const yearElement = document.querySelector('[data-current-year]');
+  if (yearElement) yearElement.textContent = String(new Date().getFullYear());
+</script>
 
 <style>
   footer {

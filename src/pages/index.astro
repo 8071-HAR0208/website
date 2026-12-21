@@ -58,6 +58,7 @@ const technologies = [
         <p class="eyebrow"><span class="status-dot"></span> AVAILABLE FOR INTERESTING PROJECTS</p>
         <h1>Hey, I’m <span>Nix Hartogh.</span></h1>
         <p class="tagline">Developer / builder / creator</p>
+        <p class="personal-details"><span>13yo</span><span aria-hidden="true">·</span><span>he/they</span></p>
         <p class="intro">
           I build things for the web and beyond — bringing software, infrastructure,
           and creative technology together.
@@ -266,7 +267,17 @@ const technologies = [
   .tagline {
     color: #a4aca8;
     font-size: 0.95rem;
+    margin-bottom: 0.45rem;
+  }
+
+  .personal-details {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
     margin-bottom: 1rem;
+    color: #7e8982;
+    font-size: 0.72rem;
+    letter-spacing: 0.04em;
   }
 
   .intro {
