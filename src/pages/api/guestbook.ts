@@ -90,6 +90,49 @@ export async function POST({ request }: { request: Request }) {
     return jsonResponse({ error: `Message must be between 1 and ${maxMessageLength} characters.` }, 400);
   }
 
+  const captchaToken = 'captchaToken' in payload && typeof payload.captchaToken === 'string'
+    ? payload.captchaToken.trim()
+    : '';
+  if (!captchaToken || captchaToken.length > 4096) {
+    return jsonResponse({ error: 'Complete the CAPTCHA before signing.' }, 400);
+  }
+
+  const captchaSecret = process.env.HCAPTCHA_SECRET_KEY;
+  const captchaSiteKey = process.env.PUBLIC_HCAPTCHA_SITE_KEY;
+  if (!captchaSecret || !captchaSiteKey) {
+    return jsonResponse({ error: 'Guestbook CAPTCHA is not configured.' }, 503);
+  }
+
+  let captchaResult: unknown;
+  try {
+    const response = await fetch('https://api.hcaptcha.com/siteverify', {
+      method: 'POST',
+      headers: { 'content-type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({
+        secret: captchaSecret,
+        response: captchaToken,
+        sitekey: captchaSiteKey,
+      }),
+      signal: AbortSignal.timeout(5000),
+    });
+    if (!response.ok) {
+      throw new Error(`hCaptcha verification returned HTTP ${response.status}.`);
+    }
+    captchaResult = await response.json();
+  } catch (error) {
+    console.error('Unable to verify guestbook CAPTCHA.', error);
+    return jsonResponse({ error: 'CAPTCHA verification is temporarily unavailable.' }, 503);
+  }
+
+  if (
+    typeof captchaResult !== 'object'
+    || captchaResult === null
+    || !('success' in captchaResult)
+    || captchaResult.success !== true
+  ) {
+    return jsonResponse({ error: 'CAPTCHA check failed. Please try again.' }, 400);
+  }
+
   const forwardedFor = request.headers.get('x-vercel-forwarded-for')
     ?? request.headers.get('x-forwarded-for')
     ?? 'unknown';
