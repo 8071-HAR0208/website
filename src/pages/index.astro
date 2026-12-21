@@ -1,33 +1,53 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import SocialIcons from '../components/SocialIcons.astro';
+import {
+  siApache,
+  siAstro,
+  siCpanel,
+  siCss,
+  siDocker,
+  siHtml5,
+  siJavascript,
+  siKotlin,
+  siLinux,
+  siNextdotjs,
+  siNginx,
+  siNodedotjs,
+  siPhp,
+  siPython,
+  siReact,
+  siSvelte,
+  siTypescript,
+  siUbiquiti,
+} from 'simple-icons';
 
 const technologies = [
-  { name: 'React', mark: '⚛' },
-  { name: 'Next.js', mark: 'N' },
-  { name: 'Astro', mark: 'A' },
-  { name: 'TypeScript', mark: 'TS' },
-  { name: 'PHP', mark: 'php' },
-  { name: 'Svelte', mark: 'S' },
-  { name: 'HTML', mark: '5' },
-  { name: 'CSS', mark: '3' },
-  { name: 'Node.js', mark: '⬡' },
-  { name: 'Linux', mark: 'L' },
-  { name: 'Nginx', mark: 'N' },
-  { name: 'Apache', mark: 'A' },
-  { name: 'UniFi', mark: 'U' },
+  { name: 'React', icon: siReact },
+  { name: 'Next.js', icon: siNextdotjs },
+  { name: 'Astro', icon: siAstro },
+  { name: 'TypeScript', icon: siTypescript },
+  { name: 'PHP', icon: siPhp },
+  { name: 'Svelte', icon: siSvelte },
+  { name: 'HTML', icon: siHtml5 },
+  { name: 'CSS', icon: siCss },
+  { name: 'Node.js', icon: siNodedotjs },
+  { name: 'Linux', icon: siLinux },
+  { name: 'Nginx', icon: siNginx },
+  { name: 'Apache', icon: siApache },
+  { name: 'UniFi', icon: siUbiquiti },
   { name: 'Intune', mark: 'I' },
   { name: 'PaperCut', mark: 'P' },
   { name: 'Google Business', mark: 'G' },
-  { name: 'Kotlin', mark: 'K' },
-  { name: 'JavaScript', mark: 'JS' },
+  { name: 'Kotlin', icon: siKotlin },
+  { name: 'JavaScript', icon: siJavascript },
   { name: '3CX', mark: '3CX' },
   { name: 'Yealink', mark: 'Y' },
-  { name: 'Docker', mark: '▰' },
-  { name: 'Python', mark: 'Py' },
+  { name: 'Docker', icon: siDocker },
+  { name: 'Python', icon: siPython },
   { name: 'NBN', mark: 'NBN' },
   { name: 'AI', mark: 'AI' },
-  { name: 'cPanel', mark: 'cP' },
+  { name: 'cPanel', icon: siCpanel },
 ];
 ---
 
@@ -72,12 +92,36 @@ const technologies = [
         <div class="ticker-track">
           <ul class="tech-list">
             {technologies.map((technology) => (
-              <li class="tech-chip"><span class="chip-mark" aria-hidden="true">{technology.mark}</span>{technology.name}</li>
+              <li class="tech-chip">
+                {technology.icon ? (
+                  <svg
+                    class="tech-logo"
+                    viewBox={`0 0 ${technology.icon?.width} ${technology.icon?.height}`}
+                    style={`--brand-color: #${technology.icon?.hex}`}
+                    aria-hidden="true"
+                  ><path d={technology.icon?.path} /></svg>
+                ) : (
+                  <span class="chip-mark" aria-hidden="true">{technology.mark}</span>
+                )}
+                {technology.name}
+              </li>
             ))}
           </ul>
           <ul class="tech-list" aria-hidden="true">
             {technologies.map((technology) => (
-              <li class="tech-chip"><span class="chip-mark">{technology.mark}</span>{technology.name}</li>
+              <li class="tech-chip">
+                {technology.icon ? (
+                  <svg
+                    class="tech-logo"
+                    viewBox={`0 0 ${technology.icon?.width} ${technology.icon?.height}`}
+                    style={`--brand-color: #${technology.icon?.hex}`}
+                    aria-hidden="true"
+                  ><path d={technology.icon?.path} /></svg>
+                ) : (
+                  <span class="chip-mark">{technology.mark}</span>
+                )}
+                {technology.name}
+              </li>
             ))}
           </ul>
         </div>
@@ -344,6 +388,14 @@ const technologies = [
     font-size: 0.68rem;
     font-weight: 700;
     letter-spacing: -0.07em;
+  }
+
+  .tech-logo {
+    width: 18px;
+    height: 18px;
+    flex: 0 0 18px;
+    color: var(--brand-color);
+    fill: currentColor;
   }
 
   .ticker-hint {

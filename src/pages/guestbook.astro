@@ -1,0 +1,355 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Guestbook — Nix Hartogh"
+  description="Leave a note in Nix Hartogh's guestbook."
+>
+  <div class="guestbook">
+    <p class="eyebrow"><span class="status-dot"></span> A LITTLE CORNER OF THE INTERNET</p>
+    <h1>Sign the <span>guestbook.</span></h1>
+    <p class="intro">
+      Say hi, tell me what you’re building, or just leave a little note. Keep it kind.
+    </p>
+
+    <form id="guestbook-form" class="entry-form">
+      <div class="honeypot" aria-hidden="true">
+        <label for="website">Leave this field empty</label>
+        <input id="website" name="website" type="text" tabindex="-1" autocomplete="off" />
+      </div>
+      <label for="name">Your name</label>
+      <input
+        id="name"
+        name="name"
+        type="text"
+        maxlength="40"
+        autocomplete="name"
+        placeholder="What should I call you?"
+        required
+      />
+      <label for="message">Your message</label>
+      <textarea
+        id="message"
+        name="message"
+        maxlength="500"
+        rows="4"
+        placeholder="Leave a note…"
+        required
+      ></textarea>
+      <div class="form-footer">
+        <span class="field-hint">Up to 500 characters</span>
+        <button type="submit">Sign guestbook <span aria-hidden="true">↗</span></button>
+      </div>
+      <p id="form-status" class="form-status" role="status" aria-live="polite"></p>
+    </form>
+
+    <section class="entries-section" aria-labelledby="entries-title">
+      <div class="section-heading">
+        <h2 id="entries-title">Notes from visitors</h2>
+        <span class="entry-count" id="entry-count"></span>
+      </div>
+      <ol class="entries" id="guestbook-entries" aria-live="polite">
+        <li class="empty-state">Loading notes…</li>
+      </ol>
+    </section>
+  </div>
+</BaseLayout>
+
+<script>
+  interface GuestbookEntry {
+    id: string;
+    name: string;
+    message: string;
+    createdAt: string;
+  }
+
+  const form = document.querySelector<HTMLFormElement>('#guestbook-form');
+  const entriesList = document.querySelector<HTMLOListElement>('#guestbook-entries');
+  const status = document.querySelector<HTMLParagraphElement>('#form-status');
+  const entryCount = document.querySelector<HTMLSpanElement>('#entry-count');
+
+  function renderEntries(entries: GuestbookEntry[]) {
+    if (!entriesList || !entryCount) return;
+
+    entryCount.textContent = `${entries.length} ${entries.length === 1 ? 'note' : 'notes'}`;
+    if (entries.length === 0) {
+      const emptyState = document.createElement('li');
+      emptyState.className = 'empty-state';
+      emptyState.textContent = 'No notes yet. Be the first to sign!';
+      entriesList.replaceChildren(emptyState);
+      return;
+    }
+
+    const items = entries.map((entry) => {
+      const item = document.createElement('li');
+      item.className = 'entry';
+
+      const header = document.createElement('div');
+      header.className = 'entry-header';
+      const name = document.createElement('h3');
+      name.textContent = entry.name;
+      const date = document.createElement('time');
+      date.dateTime = entry.createdAt;
+      date.textContent = new Date(entry.createdAt).toLocaleDateString('en-AU', {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+      });
+
+      const message = document.createElement('p');
+      message.textContent = entry.message;
+      header.append(name, date);
+      item.append(header, message);
+      return item;
+    });
+
+    entriesList.replaceChildren(...items);
+  }
+
+  async function loadEntries() {
+    if (!entriesList) return;
+
+    const response = await fetch('/api/guestbook', { headers: { accept: 'application/json' } });
+    const result = await response.json();
+    if (!response.ok) {
+      throw new Error(result.error ?? 'Could not load guestbook notes.');
+    }
+    renderEntries(result.entries);
+  }
+
+  if (form && status) {
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const submitButton = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+      if (!submitButton) return;
+
+      status.textContent = '';
+      submitButton.disabled = true;
+      try {
+        const formData = new FormData(form);
+        const response = await fetch('/api/guestbook', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json', accept: 'application/json' },
+          body: JSON.stringify({
+            name: formData.get('name'),
+            message: formData.get('message'),
+            website: formData.get('website'),
+          }),
+        });
+        const result = await response.json();
+        if (!response.ok) {
+          throw new Error(result.error ?? 'Could not sign the guestbook.');
+        }
+
+        form.reset();
+        status.textContent = 'Thanks for signing!';
+        try {
+          await loadEntries();
+        } catch {
+          status.textContent = 'Your note was saved, but the list could not refresh. Reload to see it.';
+        }
+      } catch (error) {
+        status.textContent = error instanceof Error ? error.message : 'Could not sign the guestbook.';
+      } finally {
+        submitButton.disabled = false;
+      }
+    });
+  }
+
+  loadEntries().catch((error: unknown) => {
+    if (entriesList) {
+      const unavailable = document.createElement('li');
+      unavailable.className = 'empty-state';
+      unavailable.textContent = error instanceof Error
+        ? error.message
+        : 'Could not load guestbook notes.';
+      entriesList.replaceChildren(unavailable);
+    }
+  });
+</script>
+
+<style>
+  .guestbook {
+    --accent: #75f0b3;
+    max-width: 650px;
+    margin: 0 auto;
+    padding: 1rem 0 2rem;
+  }
+
+  .eyebrow {
+    color: var(--accent);
+    font-size: 0.68rem;
+    letter-spacing: 0.14em;
+    margin-bottom: 0.8rem;
+  }
+
+  .status-dot {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    margin-right: 0.5rem;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 12px rgba(117, 240, 179, 0.7);
+  }
+
+  h1 {
+    font-size: clamp(2.4rem, 7vw, 3.6rem);
+    letter-spacing: -0.07em;
+    margin-bottom: 0.5rem;
+  }
+
+  h1 span {
+    color: var(--accent);
+  }
+
+  .intro {
+    color: #aab3ae;
+    font-size: 0.9rem;
+    margin-bottom: 2rem;
+  }
+
+  .entry-form {
+    display: grid;
+    gap: 0.7rem;
+    padding: 1.3rem;
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: 8px;
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0.01));
+  }
+
+  .entry-form label {
+    color: #d3dad6;
+    font-size: 0.75rem;
+  }
+
+  .entry-form input,
+  .entry-form textarea {
+    width: 100%;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 4px;
+    padding: 0.7rem 0.8rem;
+    outline: none;
+    background: #0c100e;
+    color: #e0e0e0;
+    font: inherit;
+    font-size: 0.82rem;
+    resize: vertical;
+  }
+
+  .entry-form input:focus,
+  .entry-form textarea:focus {
+    border-color: rgba(117, 240, 179, 0.65);
+  }
+
+  .entry-form input::placeholder,
+  .entry-form textarea::placeholder {
+    color: #68716c;
+  }
+
+  .honeypot {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .form-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 0.2rem;
+  }
+
+  .field-hint {
+    color: #707a75;
+    font-size: 0.67rem;
+  }
+
+  button {
+    border: 1px solid rgba(117, 240, 179, 0.45);
+    border-radius: 4px;
+    padding: 0.55rem 0.8rem;
+    background: rgba(117, 240, 179, 0.08);
+    color: var(--accent);
+    font: inherit;
+    font-size: 0.73rem;
+    cursor: pointer;
+  }
+
+  button:hover:not(:disabled) {
+    background: rgba(117, 240, 179, 0.15);
+  }
+
+  button:disabled {
+    cursor: wait;
+    opacity: 0.55;
+  }
+
+  .form-status {
+    min-height: 1rem;
+    margin: 0;
+    color: var(--accent);
+    font-size: 0.72rem;
+  }
+
+  .entries-section {
+    margin-top: 2.5rem;
+  }
+
+  .section-heading,
+  .entry-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  h2 {
+    font-size: 1.2rem;
+    letter-spacing: -0.04em;
+  }
+
+  .entry-count,
+  .entry time {
+    color: #707a75;
+    font-size: 0.67rem;
+  }
+
+  .entries {
+    display: grid;
+    gap: 0.7rem;
+    list-style: none;
+  }
+
+  .entry {
+    padding: 1rem 1.1rem;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.02);
+  }
+
+  .entry h3 {
+    margin: 0;
+    color: #e0e0e0;
+    font-size: 0.83rem;
+  }
+
+  .entry p {
+    color: #aab3ae;
+    font-size: 0.82rem;
+    margin: 0.55rem 0 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .empty-state {
+    padding: 1rem 0;
+    color: #707a75;
+    font-size: 0.82rem;
+  }
+</style>
