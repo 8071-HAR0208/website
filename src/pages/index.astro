@@ -96,7 +96,7 @@ const technologies = [
                 {technology.icon ? (
                   <svg
                     class="tech-logo"
-                    viewBox={`0 0 ${technology.icon?.width} ${technology.icon?.height}`}
+                    viewBox={technology.icon.viewBox}
                     style={`--brand-color: #${technology.icon?.hex}`}
                     aria-hidden="true"
                   ><path d={technology.icon?.path} /></svg>
@@ -113,7 +113,7 @@ const technologies = [
                 {technology.icon ? (
                   <svg
                     class="tech-logo"
-                    viewBox={`0 0 ${technology.icon?.width} ${technology.icon?.height}`}
+                    viewBox={technology.icon.viewBox}
                     style={`--brand-color: #${technology.icon?.hex}`}
                     aria-hidden="true"
                   ><path d={technology.icon?.path} /></svg>
@@ -391,11 +391,13 @@ const technologies = [
   }
 
   .tech-logo {
+    display: block;
     width: 18px;
     height: 18px;
     flex: 0 0 18px;
     color: var(--brand-color);
     fill: currentColor;
+    overflow: visible;
   }
 
   .ticker-hint {
