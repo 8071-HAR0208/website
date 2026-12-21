@@ -1,5 +1,11 @@
-import { createHash, randomUUID } from 'node:crypto';
-import { Redis } from '@upstash/redis';
+import { randomUUID } from 'node:crypto';
+import {
+  claimRateLimit,
+  getHcaptchaConfig,
+  getRedisClient,
+  jsonResponse,
+  verifyHcaptcha,
+} from '../../lib/server';
 
 export const prerender = false;
 
@@ -15,24 +21,8 @@ interface GuestbookEntry {
   createdAt: string;
 }
 
-function getRedis() {
-  const url = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
-  const token = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
-  return url && token ? new Redis({ url, token }) : null;
-}
-
-function jsonResponse(body: unknown, status = 200) {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: {
-      'content-type': 'application/json; charset=utf-8',
-      'cache-control': 'no-store',
-    },
-  });
-}
-
 export async function GET() {
-  const redis = getRedis();
+  const redis = getRedisClient();
   if (!redis) {
     return jsonResponse({ error: 'Guestbook storage is not configured.' }, 503);
   }
@@ -47,7 +37,7 @@ export async function GET() {
 }
 
 export async function POST({ request }: { request: Request }) {
-  const redis = getRedis();
+  const redis = getRedisClient();
   if (!redis) {
     return jsonResponse({ error: 'Guestbook storage is not configured.' }, 503);
   }
@@ -97,51 +87,26 @@ export async function POST({ request }: { request: Request }) {
     return jsonResponse({ error: 'Complete the CAPTCHA before signing.' }, 400);
   }
 
-  const captchaSecret = process.env.HCAPTCHA_SECRET_KEY;
-  const captchaSiteKey = process.env.PUBLIC_HCAPTCHA_SITE_KEY;
-  if (!captchaSecret || !captchaSiteKey) {
+  const hcaptchaConfig = getHcaptchaConfig();
+  if (!hcaptchaConfig) {
     return jsonResponse({ error: 'Guestbook CAPTCHA is not configured.' }, 503);
   }
 
-  let captchaResult: unknown;
+  let captchaVerified: boolean;
   try {
-    const response = await fetch('https://api.hcaptcha.com/siteverify', {
-      method: 'POST',
-      headers: { 'content-type': 'application/x-www-form-urlencoded' },
-      body: new URLSearchParams({
-        secret: captchaSecret,
-        response: captchaToken,
-        sitekey: captchaSiteKey,
-      }),
-      signal: AbortSignal.timeout(5000),
-    });
-    if (!response.ok) {
-      throw new Error(`hCaptcha verification returned HTTP ${response.status}.`);
-    }
-    captchaResult = await response.json();
+    captchaVerified = await verifyHcaptcha(captchaToken, hcaptchaConfig);
   } catch (error) {
     console.error('Unable to verify guestbook CAPTCHA.', error);
     return jsonResponse({ error: 'CAPTCHA verification is temporarily unavailable.' }, 503);
   }
 
-  if (
-    typeof captchaResult !== 'object'
-    || captchaResult === null
-    || !('success' in captchaResult)
-    || captchaResult.success !== true
-  ) {
+  if (!captchaVerified) {
     return jsonResponse({ error: 'CAPTCHA check failed. Please try again.' }, 400);
   }
 
-  const forwardedFor = request.headers.get('x-vercel-forwarded-for')
-    ?? request.headers.get('x-forwarded-for')
-    ?? 'unknown';
-  const clientIp = forwardedFor.split(',')[0].trim();
-  const ipHash = createHash('sha256').update(clientIp).digest('hex');
-
   try {
-    const rateLimit = await redis.set(`guestbook:rate:${ipHash}`, '1', { nx: true, ex: 60 });
-    if (rateLimit !== 'OK') {
+    const withinRateLimit = await claimRateLimit(redis, request, 'guestbook', 60);
+    if (!withinRateLimit) {
       return jsonResponse({ error: 'Please wait a minute before signing again.' }, 429);
     }
 

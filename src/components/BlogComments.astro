@@ -1,0 +1,478 @@
+---
+interface Props {
+  postId: string;
+}
+
+const { postId } = Astro.props;
+const hcaptchaSiteKey = import.meta.env.PUBLIC_HCAPTCHA_SITE_KEY;
+---
+
+<section class="comments" id="comments" data-post-id={postId} aria-labelledby="comments-title">
+  <div class="comments-heading">
+    <p class="eyebrow">THE CONVERSATION</p>
+    <div class="heading-row">
+      <h2 id="comments-title">Comments</h2>
+      <span class="comment-count" id="comment-count">Loading…</span>
+    </div>
+    <p class="comments-intro">Have a thought? Leave a kind, constructive comment.</p>
+  </div>
+
+  <form id="comment-form" class="comment-form">
+    <div class="honeypot" aria-hidden="true">
+      <label for="comment-website">Leave this field empty</label>
+      <input id="comment-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+    </div>
+
+    <div class="form-fields">
+      <div class="field">
+        <label for="comment-name">Name</label>
+        <input
+          id="comment-name"
+          name="name"
+          type="text"
+          maxlength="40"
+          autocomplete="name"
+          placeholder="Your name"
+          required
+        />
+      </div>
+      <div class="field">
+        <label for="comment-message">Comment</label>
+        <textarea
+          id="comment-message"
+          name="message"
+          rows="3"
+          maxlength="1000"
+          placeholder="Add to the conversation…"
+          required
+        ></textarea>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      {hcaptchaSiteKey ? (
+        <div class="h-captcha" data-sitekey={hcaptchaSiteKey} data-theme="dark"></div>
+      ) : (
+        <p class="captcha-warning">Comments are unavailable until CAPTCHA is configured.</p>
+      )}
+      <button type="submit" disabled={!hcaptchaSiteKey}>
+        Post comment <span aria-hidden="true">↗</span>
+      </button>
+    </div>
+    <p class="form-status" id="comment-status" role="status" aria-live="polite"></p>
+  </form>
+
+  <ol class="comment-list" id="comment-list" aria-live="polite">
+    <li class="list-message">Loading comments…</li>
+  </ol>
+</section>
+
+{hcaptchaSiteKey && (
+  <script
+    is:inline
+    src="https://js.hcaptcha.com/1/api.js"
+    async
+    defer
+  ></script>
+)}
+
+<script>
+  interface BlogComment {
+    id: string;
+    name: string;
+    message: string;
+    createdAt: string;
+  }
+
+  const commentsSection = document.querySelector<HTMLElement>('#comments');
+  const commentForm = document.querySelector<HTMLFormElement>('#comment-form');
+  const commentList = document.querySelector<HTMLOListElement>('#comment-list');
+  const commentCount = document.querySelector<HTMLSpanElement>('#comment-count');
+  const commentStatus = document.querySelector<HTMLParagraphElement>('#comment-status');
+  const postId = commentsSection?.dataset.postId;
+  const hcaptchaWindow = window as Window & { hcaptcha?: { reset: () => void } };
+
+  function renderComments(comments: BlogComment[]) {
+    if (!commentList || !commentCount) return;
+
+    commentCount.textContent = `${comments.length} ${comments.length === 1 ? 'comment' : 'comments'}`;
+    if (comments.length === 0) {
+      const emptyState = document.createElement('li');
+      emptyState.className = 'list-message';
+      emptyState.textContent = 'No comments yet. Start the conversation.';
+      commentList.replaceChildren(emptyState);
+      return;
+    }
+
+    const items = comments.map((comment) => {
+      const item = document.createElement('li');
+      item.className = 'comment-card';
+
+      const header = document.createElement('div');
+      header.className = 'comment-header';
+      const author = document.createElement('div');
+      author.className = 'comment-author';
+      const avatar = document.createElement('span');
+      avatar.className = 'comment-avatar';
+      avatar.setAttribute('aria-hidden', 'true');
+      avatar.textContent = comment.name.trim().charAt(0).toUpperCase() || '?';
+
+      const name = document.createElement('h3');
+      name.textContent = comment.name;
+      const time = document.createElement('time');
+      time.dateTime = comment.createdAt;
+      time.textContent = new Date(comment.createdAt).toLocaleString('en-AU', {
+        dateStyle: 'medium',
+        timeStyle: 'short',
+      });
+
+      const message = document.createElement('p');
+      message.textContent = comment.message;
+      author.append(avatar, name);
+      header.append(author, time);
+      item.append(header, message);
+      return item;
+    });
+
+    commentList.replaceChildren(...items);
+  }
+
+  async function loadComments() {
+    if (!commentList || !postId) return;
+
+    const response = await fetch(`/api/comments?postId=${encodeURIComponent(postId)}`, {
+      headers: { accept: 'application/json' },
+    });
+    const result = await response.json();
+    if (!response.ok) {
+      throw new Error(result.error ?? 'Could not load comments.');
+    }
+    renderComments(result.comments);
+  }
+
+  if (commentForm && commentStatus) {
+    commentForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const submitButton = commentForm.querySelector<HTMLButtonElement>('button[type="submit"]');
+      if (!submitButton || !postId) return;
+
+      commentStatus.textContent = '';
+      const formData = new FormData(commentForm);
+      const captchaToken = formData.get('h-captcha-response');
+      if (typeof captchaToken !== 'string' || !captchaToken) {
+        commentStatus.textContent = 'Complete the CAPTCHA before posting your comment.';
+        return;
+      }
+
+      submitButton.disabled = true;
+      let requestStarted = false;
+      try {
+        requestStarted = true;
+        const response = await fetch('/api/comments', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json', accept: 'application/json' },
+          body: JSON.stringify({
+            postId,
+            name: formData.get('name'),
+            message: formData.get('message'),
+            website: formData.get('website'),
+            captchaToken,
+          }),
+        });
+        const result = await response.json();
+        if (!response.ok) {
+          throw new Error(result.error ?? 'Could not post your comment.');
+        }
+
+        commentForm.reset();
+        commentStatus.textContent = 'Thanks for joining the conversation!';
+        try {
+          await loadComments();
+        } catch {
+          commentStatus.textContent = 'Your comment was saved, but the list could not refresh. Reload to see it.';
+        }
+      } catch (error) {
+        commentStatus.textContent = error instanceof Error
+          ? error.message
+          : 'Could not post your comment.';
+      } finally {
+        if (requestStarted) hcaptchaWindow.hcaptcha?.reset();
+        submitButton.disabled = false;
+      }
+    });
+  }
+
+  loadComments().catch((error: unknown) => {
+    if (!commentList) return;
+    const unavailable = document.createElement('li');
+    unavailable.className = 'list-message';
+    unavailable.textContent = error instanceof Error ? error.message : 'Could not load comments.';
+    commentList.replaceChildren(unavailable);
+  });
+</script>
+
+<style>
+  .comments {
+    --accent: #75f0b3;
+    --line: rgba(255, 255, 255, 0.1);
+    margin-top: 3.5rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .comments-heading {
+    margin-bottom: 1.4rem;
+  }
+
+  .eyebrow {
+    margin-bottom: 0.35rem;
+    color: var(--accent);
+    font-size: 0.65rem;
+    letter-spacing: 0.14em;
+  }
+
+  .heading-row,
+  .comment-header,
+  .comment-author {
+    display: flex;
+    align-items: center;
+  }
+
+  .heading-row,
+  .comment-header {
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  h2 {
+    margin: 0;
+    font-size: 1.4rem;
+    letter-spacing: -0.04em;
+  }
+
+  .comment-count {
+    padding: 0.25rem 0.55rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    color: #aab3ae;
+    font-size: 0.65rem;
+  }
+
+  .comments-intro {
+    margin: 0.4rem 0 0;
+    color: #929d96;
+    font-size: 0.8rem;
+  }
+
+  .comment-form {
+    padding: clamp(1rem, 3vw, 1.35rem);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background:
+      radial-gradient(ellipse at 0 0, rgba(117, 240, 179, 0.07), transparent 55%),
+      #0d110f;
+  }
+
+  .form-fields {
+    display: grid;
+    gap: 0.85rem;
+  }
+
+  .field {
+    display: grid;
+    gap: 0.35rem;
+  }
+
+  .field label {
+    color: #d3dad6;
+    font-size: 0.72rem;
+  }
+
+  .field input,
+  .field textarea {
+    width: 100%;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 5px;
+    padding: 0.65rem 0.75rem;
+    outline: none;
+    background: #090d0b;
+    color: #e0e0e0;
+    font: inherit;
+    font-size: 0.8rem;
+    resize: vertical;
+  }
+
+  .field input:focus,
+  .field textarea:focus {
+    border-color: rgba(117, 240, 179, 0.7);
+    box-shadow: 0 0 0 3px rgba(117, 240, 179, 0.08);
+  }
+
+  .field input::placeholder,
+  .field textarea::placeholder {
+    color: #68716c;
+  }
+
+  .form-actions {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 1rem;
+  }
+
+  .h-captcha {
+    max-width: 100%;
+  }
+
+  .captcha-warning {
+    margin: 0;
+    color: #ffbf78;
+    font-size: 0.72rem;
+  }
+
+  button {
+    flex: 0 0 auto;
+    border: 1px solid var(--accent);
+    border-radius: 5px;
+    padding: 0.62rem 0.85rem;
+    background: var(--accent);
+    color: #07110b;
+    font: inherit;
+    font-size: 0.72rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 150ms ease, box-shadow 150ms ease, background 150ms ease;
+  }
+
+  button:hover:not(:disabled) {
+    transform: translateY(-1px);
+    background: #9af5c7;
+    box-shadow: 0 5px 18px rgba(117, 240, 179, 0.18);
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+  }
+
+  .form-status {
+    min-height: 1rem;
+    margin: 0.6rem 0 0;
+    color: var(--accent);
+    font-size: 0.72rem;
+  }
+
+  .honeypot {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .comment-list {
+    display: grid;
+    gap: 0.75rem;
+    margin-top: 1.25rem;
+    list-style: none;
+  }
+
+  .comment-card {
+    position: relative;
+    padding: 1rem 1.15rem 1.05rem 1.3rem;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    background:
+      linear-gradient(115deg, rgba(117, 240, 179, 0.04), transparent 55%),
+      #0c100e;
+    box-shadow: 0 7px 22px rgba(0, 0, 0, 0.14);
+    transition: border-color 150ms ease, transform 150ms ease;
+  }
+
+  .comment-card::before {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 3px;
+    background: linear-gradient(180deg, var(--accent), rgba(117, 240, 179, 0.12));
+    content: "";
+  }
+
+  .comment-card:hover {
+    transform: translateY(-1px);
+    border-color: rgba(117, 240, 179, 0.3);
+  }
+
+  .comment-author {
+    gap: 0.6rem;
+  }
+
+  .comment-avatar {
+    display: grid;
+    width: 32px;
+    height: 32px;
+    flex: 0 0 32px;
+    place-items: center;
+    border: 1px solid rgba(117, 240, 179, 0.24);
+    border-radius: 50%;
+    background: rgba(117, 240, 179, 0.09);
+    color: var(--accent);
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+
+  .comment-card h3 {
+    margin: 0;
+    color: #f0f4f1;
+    font-size: 0.82rem;
+  }
+
+  .comment-card time {
+    color: #707a75;
+    font-size: 0.64rem;
+    text-align: right;
+  }
+
+  .comment-card p {
+    margin: 0.75rem 0 0 2.6rem;
+    color: #b7c0ba;
+    font-size: 0.82rem;
+    line-height: 1.7;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .list-message {
+    padding: 1rem 0;
+    color: #758079;
+    font-size: 0.8rem;
+  }
+
+  @media (max-width: 560px) {
+    .form-actions {
+      align-items: flex-start;
+      flex-direction: column;
+    }
+
+    .comment-card {
+      padding: 0.9rem 0.85rem 0.95rem 1.05rem;
+    }
+
+    .comment-card p {
+      margin-left: 0;
+    }
+
+    .comment-header {
+      align-items: flex-start;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    button,
+    .comment-card {
+      transition: none;
+    }
+  }
+</style>

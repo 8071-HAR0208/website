@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import BlogComments from '../../components/BlogComments.astro';
 import { getCollection, render } from 'astro:content';
 
 export async function getStaticPaths() {
@@ -34,6 +35,7 @@ const { Content } = await render(post);
       <Content />
     </div>
   </article>
+  <BlogComments postId={post.id} />
 </BaseLayout>
 
 <style>

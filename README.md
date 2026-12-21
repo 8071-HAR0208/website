@@ -11,13 +11,13 @@ The guestbook uses Upstash Redis over its REST API. Connect an Upstash Redis dat
 
 Set either pair in `.env` to run the guestbook locally. Keep credentials private and do not commit `.env`.
 
-The guestbook is available at `/guestbook`; its API stores the 50 newest entries.
+The guestbook is available at `/guestbook`; its API stores the 50 newest entries. Blog post comments use the same Redis database and retain the 100 newest comments per post.
 
 ## Guestbook CAPTCHA
 
-Guestbook signatures require hCaptcha verification. Create an hCaptcha site for your domain and add both variables to the Vercel environments you deploy:
+Guestbook signatures and blog comments require hCaptcha verification. Create an hCaptcha site for your domain and add both variables to the Vercel environments you deploy:
 
 - `PUBLIC_HCAPTCHA_SITE_KEY` (public site key, available at build time)
 - `HCAPTCHA_SECRET_KEY` (private server-side secret)
 
-Redeploy after adding or changing the site key. The server rejects signatures when either key is missing or the CAPTCHA response is invalid.
+Redeploy after adding or changing the site key. The server rejects signatures and comments when either key is missing or the CAPTCHA response is invalid.
