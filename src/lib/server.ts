@@ -18,14 +18,54 @@ export function getHcaptchaConfig(): HcaptchaConfig | null {
   return secret && siteKey ? { secret, siteKey } : null;
 }
 
-export function jsonResponse(body: unknown, status = 200) {
+export function jsonResponse(body: unknown, status = 200, cacheControl = 'no-store') {
   return new Response(JSON.stringify(body), {
     status,
     headers: {
       'content-type': 'application/json; charset=utf-8',
-      'cache-control': 'no-store',
+      'cache-control': cacheControl,
     },
   });
+}
+
+const readRateLimits = new Map<string, { count: number; expiresAt: number }>();
+const maxReadRateLimitEntries = 10_000;
+
+export function claimReadRateLimit(
+  request: Request,
+  scope: string,
+  limit: number,
+  seconds: number,
+): boolean {
+  const forwardedFor = request.headers.get('x-vercel-forwarded-for')
+    ?? request.headers.get('x-forwarded-for')
+    ?? 'unknown';
+  const clientIp = forwardedFor.split(',')[0].trim();
+  const ipHash = createHash('sha256').update(clientIp).digest('hex');
+  const key = `${scope}:${ipHash}`;
+  const now = Date.now();
+
+  for (const [entryKey, entry] of readRateLimits) {
+    if (entry.expiresAt <= now) {
+      readRateLimits.delete(entryKey);
+    }
+  }
+
+  const entry = readRateLimits.get(key);
+  if (!entry) {
+    if (readRateLimits.size >= maxReadRateLimitEntries) {
+      return false;
+    }
+    readRateLimits.set(key, { count: 1, expiresAt: now + seconds * 1000 });
+    return true;
+  }
+
+  if (entry.count >= limit) {
+    return false;
+  }
+
+  entry.count += 1;
+  return true;
 }
 
 export async function verifyHcaptcha(token: string, config: HcaptchaConfig): Promise<boolean> {

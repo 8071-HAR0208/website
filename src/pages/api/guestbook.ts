@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import {
   claimRateLimit,
+  claimReadRateLimit,
   getHcaptchaConfig,
   getRedisClient,
   jsonResponse,
@@ -21,7 +22,11 @@ interface GuestbookEntry {
   createdAt: string;
 }
 
-export async function GET() {
+export async function GET({ request }: { request: Request }) {
+  if (!claimReadRateLimit(request, 'guestbook-read', 60, 60)) {
+    return jsonResponse({ error: 'Too many guestbook requests. Please try again shortly.' }, 429);
+  }
+
   const redis = getRedisClient();
   if (!redis) {
     return jsonResponse({ error: 'Guestbook storage is not configured.' }, 503);
@@ -29,7 +34,11 @@ export async function GET() {
 
   try {
     const entries = await redis.lrange<GuestbookEntry>(entriesKey, 0, maxEntries - 1);
-    return jsonResponse({ entries });
+    return jsonResponse(
+      { entries },
+      200,
+      'public, max-age=10, s-maxage=10, stale-while-revalidate=30',
+    );
   } catch (error) {
     console.error('Unable to load guestbook entries.', error);
     return jsonResponse({ error: 'Guestbook is temporarily unavailable.' }, 503);

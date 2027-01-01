@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { getCollection } from 'astro:content';
 import {
   claimRateLimit,
+  claimReadRateLimit,
   getHcaptchaConfig,
   getRedisClient,
   jsonResponse,
@@ -31,6 +32,9 @@ export async function GET({ request }: { request: Request }) {
   if (!postId || !(await isPublishedPost(postId))) {
     return jsonResponse({ error: 'Blog post not found.' }, 404);
   }
+  if (!claimReadRateLimit(request, 'comments-read', 60, 60)) {
+    return jsonResponse({ error: 'Too many comment requests. Please try again shortly.' }, 429);
+  }
 
   const redis = getRedisClient();
   if (!redis) {
@@ -39,7 +43,11 @@ export async function GET({ request }: { request: Request }) {
 
   try {
     const comments = await redis.lrange<BlogComment>(`comments:${postId}`, 0, maxComments - 1);
-    return jsonResponse({ comments });
+    return jsonResponse(
+      { comments },
+      200,
+      'public, max-age=10, s-maxage=10, stale-while-revalidate=30',
+    );
   } catch (error) {
     console.error('Unable to load blog comments.', error);
     return jsonResponse({ error: 'Comments are temporarily unavailable.' }, 503);
