@@ -5,6 +5,7 @@ import {
   getHcaptchaConfig,
   getRedisClient,
   jsonResponse,
+  readRequestBody,
   verifyHcaptcha,
 } from '../../lib/server';
 
@@ -52,14 +53,14 @@ export async function POST({ request }: { request: Request }) {
   }
 
   const contentLength = Number(request.headers.get('content-length') ?? 0);
-  if (contentLength > 4096) {
+  if (Number.isFinite(contentLength) && contentLength > 4096) {
     return jsonResponse({ error: 'Entry is too large.' }, 413);
   }
 
   let payload: unknown;
   try {
-    const body = await request.text();
-    if (new TextEncoder().encode(body).byteLength > 4096) {
+    const body = await readRequestBody(request, 4096);
+    if (body === null) {
       return jsonResponse({ error: 'Entry is too large.' }, 413);
     }
     payload = JSON.parse(body);
