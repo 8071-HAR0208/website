@@ -19,28 +19,28 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     <aside class="notice">
       <h2>About public KMS servers</h2>
       <p>
-        I can't provide instructions for activating Windows or Office through an
-        unaffiliated public KMS server. A public server does not establish that
-        a device or product has a valid license, and using one may violate
-        Microsoft's license terms.
+        Public KMS servers are servers that allow anyone to activate Microsoft products for free. I provide my own KMS server for anyone to use.
       </p>
     </aside>
 
-    <h2>Activate your software legitimately</h2>
+    <h2>Activate your Windows install with my KMS server</h2>
     <ul>
       <li>
-        For a personal Windows device, open <strong>Settings → System →
-        Activation</strong> and follow Microsoft's activation guidance.
+        Run <strong>Command Prompt</strong> as an Administrator.
       </li>
       <li>
-        For Microsoft 365 or retail Office, sign in with the Microsoft account
-        that owns the license and use the activation options in the Office app.
+        Run <strong>slmgr /skms kms.nixie.online</strong>, then run <strong>slmgr /ato</strong> to connect and activate using my KMS.
       </li>
-      <li>
-        For an organization's volume license, contact its IT administrator and
-        follow Microsoft's documentation for an organization-managed activation
-        service.
-      </li>
+    </ul>
+
+    <h2>Activate your Microsoft Office install with my KMS server</h2>
+    <ul>
+      <p>
+      Starting with Microsoft 365, support for KMS activation was removed. New installs now have to be logged in to a Microsoft account with a Microsoft 365 subscription to use a Microsoft 365 product.
+      </p>
+      <p>
+      Microsoft Office 2021 and below still supoports KMS activation, but I do not provide the download or documentation for this. I can however provide it upon request if you email me.
+      </p>
     </ul>
 
     <p>
