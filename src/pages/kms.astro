@@ -1,0 +1,96 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Microsoft Volume Activation"
+  description="Information about legitimate Windows and Office volume activation."
+>
+  <article class="kms">
+    <p class="eyebrow">WINDOWS &amp; OFFICE LICENSING</p>
+    <h1>Microsoft volume activation</h1>
+    <p>
+      Key Management Service (KMS) is a Microsoft volume-activation option for
+      organizations that have eligible volume-licensed Windows or Office
+      products. An organization's administrator configures an authorized KMS
+      host for devices covered by that organization's licenses.
+    </p>
+
+    <aside class="notice">
+      <h2>About public KMS servers</h2>
+      <p>
+        I can't provide instructions for activating Windows or Office through an
+        unaffiliated public KMS server. A public server does not establish that
+        a device or product has a valid license, and using one may violate
+        Microsoft's license terms.
+      </p>
+    </aside>
+
+    <h2>Activate your software legitimately</h2>
+    <ul>
+      <li>
+        For a personal Windows device, open <strong>Settings → System →
+        Activation</strong> and follow Microsoft's activation guidance.
+      </li>
+      <li>
+        For Microsoft 365 or retail Office, sign in with the Microsoft account
+        that owns the license and use the activation options in the Office app.
+      </li>
+      <li>
+        For an organization's volume license, contact its IT administrator and
+        follow Microsoft's documentation for an organization-managed activation
+        service.
+      </li>
+    </ul>
+
+    <p>
+      See Microsoft's
+      <a href="https://learn.microsoft.com/windows/deployment/volume-activation/">
+        volume activation documentation
+      </a>
+      for licensing requirements and supported deployment methods.
+    </p>
+  </article>
+</BaseLayout>
+
+<style>
+  .kms {
+    padding: 1rem 0 2rem;
+  }
+
+  .eyebrow {
+    color: #75f0b3;
+    font-size: 0.68rem;
+    letter-spacing: 0.14em;
+  }
+
+  .kms p,
+  .kms li {
+    color: #aab3ae;
+    font-size: 0.9rem;
+  }
+
+  .kms ul {
+    margin: 1rem 0 1.5rem;
+    padding-left: 1.5rem;
+  }
+
+  .kms li {
+    margin-bottom: 0.75rem;
+  }
+
+  .notice {
+    margin: 1.5rem 0;
+    padding: 1rem 1.25rem;
+    border-left: 3px solid #75f0b3;
+    background: #111;
+  }
+
+  .notice h2 {
+    font-size: 1.1rem;
+  }
+
+  .notice p {
+    margin-bottom: 0;
+  }
+</style>

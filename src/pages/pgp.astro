@@ -19,16 +19,7 @@ const FINGERPRINT = 'compromised';
 
   <section class="key-section">
     <p class="label">Public Key</p>
-    <button id="copy-key" class="copy-btn" onclick="
-      const key = document.getElementById('pgp-key').textContent;
-      navigator.clipboard.writeText(key).then(() => {
-        const btn = document.getElementById('copy-key');
-        btn.textContent = 'copied!';
-        setTimeout(() => btn.textContent = 'copy to clipboard', 2000);
-      });
-    ">
-      copy to clipboard
-    </button>
+    <p>Select the key text below to copy it.</p>
     <pre id="pgp-key"><code>{PGP_KEY}</code></pre>
   </section>
 
@@ -62,23 +53,6 @@ const FINGERPRINT = 'compromised';
   }
   .key-section {
     margin-bottom: 2rem;
-  }
-  .copy-btn {
-    display: inline-block;
-    margin-bottom: 0.75rem;
-    padding: 0.4rem 0.8rem;
-    background: #1a1a1a;
-    color: #e0e0e0;
-    border: 1px solid #333;
-    border-radius: 4px;
-    font-family: inherit;
-    font-size: 0.8rem;
-    cursor: pointer;
-    transition: border-color 0.2s ease, color 0.2s ease;
-  }
-  .copy-btn:hover {
-    border-color: #00e676;
-    color: #00e676;
   }
   pre {
     font-size: 0.7rem;

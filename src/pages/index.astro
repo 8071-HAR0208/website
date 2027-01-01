@@ -8,7 +8,6 @@ import {
   siCss,
   siDocker,
   siHtml5,
-  siJavascript,
   siKotlin,
   siLinux,
   siNextdotjs,
@@ -21,6 +20,21 @@ import {
   siTypescript,
   siUbiquiti,
 } from 'simple-icons';
+
+const currentMelbourneTime = new Intl.DateTimeFormat('en-AU', {
+  timeZone: 'Australia/Melbourne',
+  hour: '2-digit',
+  minute: '2-digit',
+  second: '2-digit',
+  hour12: false,
+}).format(new Date());
+const currentMelbourneDate = new Intl.DateTimeFormat('en-AU', {
+  timeZone: 'Australia/Melbourne',
+  weekday: 'long',
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+}).format(new Date());
 
 const technologies = [
   { name: 'React', icon: siReact },
@@ -40,7 +54,6 @@ const technologies = [
   { name: 'PaperCut', mark: 'P' },
   { name: 'Google Business', mark: 'G' },
   { name: 'Kotlin', icon: siKotlin },
-  { name: 'JavaScript', icon: siJavascript },
   { name: '3CX', mark: '3CX' },
   { name: 'Yealink', mark: 'Y' },
   { name: 'Docker', icon: siDocker },
@@ -58,7 +71,7 @@ const technologies = [
         <p class="eyebrow"><span class="status-dot"></span> AVAILABLE FOR INTERESTING PROJECTS</p>
         <h1>Hey, I’m <span>Nix Hartogh.</span></h1>
         <p class="tagline">Developer / builder / creator</p>
-        <p class="personal-details"><span>13yo</span><span aria-hidden="true">·</span><span>he/they</span></p>
+        <p class="personal-details"><span>14yo</span><span aria-hidden="true">·</span><span>he/they</span></p>
         <p class="intro">
           I build things for the web and beyond — bringing software, infrastructure,
           and creative technology together.
@@ -69,14 +82,7 @@ const technologies = [
       </div>
       <div class="portrait-wrap">
         <div class="portrait-glow"></div>
-        <img
-          src="https://cdn.on.an.unorthodox.site/headshot.png"
-          alt="Nix Hartogh"
-          class="headshot"
-          width="120"
-          height="120"
-          loading="eager"
-        />
+        <div class="headshot" role="img" aria-label="Nix Hartogh">N</div>
         <span class="portrait-caption">BUILDING FROM AUSTRALIA</span>
       </div>
     </section>
@@ -103,23 +109,6 @@ const technologies = [
                   ><path d={technology.icon?.path} /></svg>
                 ) : (
                   <span class="chip-mark" aria-hidden="true">{technology.mark}</span>
-                )}
-                {technology.name}
-              </li>
-            ))}
-          </ul>
-          <ul class="tech-list" aria-hidden="true">
-            {technologies.map((technology) => (
-              <li class="tech-chip">
-                {technology.icon ? (
-                  <svg
-                    class="tech-logo"
-                    viewBox={technology.icon.viewBox}
-                    style={`--brand-color: #${technology.icon?.hex}`}
-                    aria-hidden="true"
-                  ><path d={technology.icon?.path} /></svg>
-                ) : (
-                  <span class="chip-mark">{technology.mark}</span>
                 )}
                 {technology.name}
               </li>
@@ -157,61 +146,21 @@ const technologies = [
           <span class="section-index">03 / 03</span>
         </div>
         <div class="clock" aria-label="Current local time in Melbourne">
-          <span class="clock-time" id="melbourne-time">--:--:--</span>
+          <span class="clock-time">{currentMelbourneTime}</span>
           <span class="clock-meta">
-            <span id="melbourne-date">Loading local time…</span>
+            <span>{currentMelbourneDate}</span>
             <span class="timezone">AUSTRALIA / MELBOURNE</span>
           </span>
         </div>
-        <div class="map-frame">
-          <iframe
-            title="Map showing Melbourne, Australia"
-            src="https://www.openstreetmap.org/export/embed.html?bbox=144.93%2C-37.84%2C145.00%2C-37.78&amp;layer=mapnik&amp;marker=-37.8136%2C144.9631"
-            loading="lazy"
-            referrerpolicy="no-referrer"
-          ></iframe>
-          <a
-            class="map-link"
-            href="https://www.openstreetmap.org/?mlat=-37.8136&amp;mlon=144.9631#map=13/-37.8136/144.9631"
-            target="_blank"
-            rel="noopener noreferrer"
-          >VIEW MAP <span aria-hidden="true">↗</span></a>
-        </div>
+        <p class="map-link">
+          <a href="https://www.openstreetmap.org/?mlat=-37.8136&amp;mlon=144.9631#map=13/-37.8136/144.9631">
+            View Melbourne on OpenStreetMap
+          </a>
+        </p>
       </div>
     </section>
   </div>
 </BaseLayout>
-
-<script>
-  const timeElement = document.querySelector('#melbourne-time');
-  const dateElement = document.querySelector('#melbourne-date');
-
-  if (timeElement && dateElement) {
-    const timeFormatter = new Intl.DateTimeFormat('en-AU', {
-      timeZone: 'Australia/Melbourne',
-      hour: '2-digit',
-      minute: '2-digit',
-      second: '2-digit',
-      hour12: false,
-    });
-    const dateFormatter = new Intl.DateTimeFormat('en-AU', {
-      timeZone: 'Australia/Melbourne',
-      weekday: 'long',
-      day: 'numeric',
-      month: 'long',
-      year: 'numeric',
-    });
-
-    const updateClock = () => {
-      const now = new Date();
-      timeElement.textContent = timeFormatter.format(now);
-      dateElement.textContent = dateFormatter.format(now);
-    };
-
-    updateClock();
-    window.setInterval(updateClock, 1000);
-  }
-</script>
 
 <style>
   .home {
@@ -318,6 +267,11 @@ const technologies = [
     border: 1px solid rgba(117, 240, 179, 0.65);
     padding: 5px;
     background: #101713;
+    display: grid;
+    place-items: center;
+    color: var(--accent);
+    font-size: 4rem;
+    font-weight: 700;
   }
 
   .portrait-caption,
@@ -353,24 +307,18 @@ const technologies = [
   }
 
   .ticker {
-    overflow: hidden;
     position: relative;
     width: 100%;
-    mask-image: linear-gradient(to right, transparent, black 5%, black 95%, transparent);
   }
 
   .ticker-track {
     display: flex;
-    width: max-content;
-    animation: ticker-scroll 65s linear infinite;
-  }
-
-  .ticker:hover .ticker-track {
-    animation-play-state: paused;
+    width: 100%;
   }
 
   .tech-list {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 0.65rem;
     padding-right: 0.65rem;
@@ -483,44 +431,19 @@ const technologies = [
     font-size: 0.55rem;
   }
 
-  .map-frame {
-    position: relative;
-    height: 180px;
-    overflow: hidden;
-    border: 1px solid var(--line);
-    border-radius: 5px;
-    background: #141a16;
-  }
-
-  .map-frame iframe {
-    width: 100%;
-    height: 100%;
-    border: 0;
-    filter: grayscale(1) invert(0.9) hue-rotate(95deg) brightness(0.78) contrast(0.9);
-  }
-
   .map-link {
-    position: absolute;
-    right: 0.55rem;
-    bottom: 0.55rem;
-    padding: 0.35rem 0.55rem;
+    display: inline-block;
+    margin: 0;
+    padding: 0.35rem 0;
     border: 1px solid rgba(117, 240, 179, 0.35);
     border-radius: 3px;
-    background: #0a0e0c;
-    color: var(--accent);
     font-size: 0.58rem;
     letter-spacing: 0.08em;
   }
 
-  .map-link:hover {
-    text-decoration: none;
-    background: #151f19;
-  }
-
-  @keyframes ticker-scroll {
-    to {
-      transform: translateX(-50%);
-    }
+  .map-link a {
+    display: inline-block;
+    padding: 0 0.55rem;
   }
 
   @media (max-width: 640px) {
@@ -573,14 +496,4 @@ const technologies = [
     }
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .ticker-track {
-      animation: none;
-    }
-
-    .ticker {
-      overflow-x: auto;
-      mask-image: none;
-    }
-  }
 </style>

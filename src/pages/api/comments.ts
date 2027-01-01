@@ -117,6 +117,16 @@ export async function POST({ request }: { request: Request }) {
     return jsonResponse({ error: 'Comment CAPTCHA is not configured.' }, 503);
   }
 
+  try {
+    const withinCaptchaRateLimit = await claimRateLimit(redis, request, 'comments-captcha', 10);
+    if (!withinCaptchaRateLimit) {
+      return jsonResponse({ error: 'Please wait before trying the CAPTCHA again.' }, 429);
+    }
+  } catch (error) {
+    console.error('Unable to apply comment CAPTCHA rate limit.', error);
+    return jsonResponse({ error: 'Comments are temporarily unavailable.' }, 503);
+  }
+
   let captchaVerified: boolean;
   try {
     captchaVerified = await verifyHcaptcha(captchaToken, hcaptchaConfig);

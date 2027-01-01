@@ -65,6 +65,7 @@ export async function readRequestBody(request: Request, maxBytes: number): Promi
 
 const readRateLimits = new Map<string, { count: number; expiresAt: number }>();
 const maxReadRateLimitEntries = 10_000;
+const maxReadRateLimitChecksPerRequest = 100;
 
 export function claimReadRateLimit(
   request: Request,
@@ -80,13 +81,22 @@ export function claimReadRateLimit(
   const key = `${scope}:${ipHash}`;
   const now = Date.now();
 
+  let checkedEntries = 0;
   for (const [entryKey, entry] of readRateLimits) {
     if (entry.expiresAt <= now) {
       readRateLimits.delete(entryKey);
     }
+    checkedEntries += 1;
+    if (checkedEntries >= maxReadRateLimitChecksPerRequest) {
+      break;
+    }
   }
 
-  const entry = readRateLimits.get(key);
+  let entry = readRateLimits.get(key);
+  if (entry && entry.expiresAt <= now) {
+    readRateLimits.delete(key);
+    entry = undefined;
+  }
   if (!entry) {
     if (readRateLimits.size >= maxReadRateLimitEntries) {
       return false;
