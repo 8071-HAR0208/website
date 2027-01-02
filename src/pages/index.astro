@@ -83,16 +83,28 @@ const technologies = [
       <div class="portrait-wrap">
         <div class="portrait-glow"></div>
         <img
-          src="https://cdn.nixie.online/pfp.jpeg"
+          src="/pfp.jpeg"
           alt="Nix Hartogh"
           class="headshot"
-          width="120"
-          height="120"
+          width="148"
+          height="148"
           loading="eager"
+          decoding="async"
         />
         <span class="portrait-caption">BUILDING FROM AUSTRALIA</span>
       </div>
     </section>
+
+    <figure class="feature-banner">
+      <img
+        src="/pqbanner.jpeg"
+        alt="Post-quantum parrot comic"
+        width="1493"
+        height="640"
+        loading="lazy"
+        decoding="async"
+      />
+    </figure>
 
     <section class="toolkit" aria-labelledby="toolkit-title">
       <div class="section-heading">
@@ -189,6 +201,19 @@ const technologies = [
 
   .hero-copy {
     max-width: 580px;
+  }
+
+  .feature-banner {
+    margin: 1.5rem 0 0;
+  }
+
+  .feature-banner img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1493 / 640;
+    border: 1px solid var(--line);
+    border-radius: 0.35rem;
+    object-fit: cover;
   }
 
   .eyebrow {
