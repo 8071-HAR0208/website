@@ -1,25 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import SocialIcons from '../components/SocialIcons.astro';
-import {
-  siApache,
-  siAstro,
-  siCpanel,
-  siCss,
-  siDocker,
-  siHtml5,
-  siKotlin,
-  siLinux,
-  siNextdotjs,
-  siNginx,
-  siNodedotjs,
-  siPhp,
-  siPython,
-  siReact,
-  siSvelte,
-  siTypescript,
-  siUbiquiti,
-} from 'simple-icons';
 
 const currentMelbourneTime = new Intl.DateTimeFormat('en-AU', {
   timeZone: 'Australia/Melbourne',
@@ -37,30 +18,28 @@ const currentMelbourneDate = new Intl.DateTimeFormat('en-AU', {
 }).format(new Date());
 
 const technologies = [
-  { name: 'React', icon: siReact },
-  { name: 'Next.js', icon: siNextdotjs },
-  { name: 'Astro', icon: siAstro },
-  { name: 'TypeScript', icon: siTypescript },
-  { name: 'PHP', icon: siPhp },
-  { name: 'Svelte', icon: siSvelte },
-  { name: 'HTML', icon: siHtml5 },
-  { name: 'CSS', icon: siCss },
-  { name: 'Node.js', icon: siNodedotjs },
-  { name: 'Linux', icon: siLinux },
-  { name: 'Nginx', icon: siNginx },
-  { name: 'Apache', icon: siApache },
-  { name: 'UniFi', icon: siUbiquiti },
-  { name: 'Intune', mark: 'I' },
-  { name: 'PaperCut', mark: 'P' },
-  { name: 'Google Business', mark: 'G' },
-  { name: 'Kotlin', icon: siKotlin },
-  { name: '3CX', mark: '3CX' },
-  { name: 'Yealink', mark: 'Y' },
-  { name: 'Docker', icon: siDocker },
-  { name: 'Python', icon: siPython },
-  { name: 'NBN', mark: 'NBN' },
-  { name: 'AI', mark: 'AI' },
-  { name: 'cPanel', icon: siCpanel },
+  { name: 'React', logo: '/logo/react.webp' },
+  { name: 'Next.js', logo: '/logo/nextjs.png', wide: true },
+  { name: 'Astro', logo: '/logo/astro.png' },
+  { name: 'TypeScript', logo: '/logo/typescript.webp' },
+  { name: 'PHP', logo: '/logo/php.webp' },
+  { name: 'Svelte', logo: '/logo/svelte.webp' },
+  { name: 'HTML', logo: '/logo/html.webp' },
+  { name: 'CSS', logo: '/logo/css.svg' },
+  { name: 'Node.js', logo: '/logo/nodejs.webp' },
+  { name: 'Linux', logo: '/logo/linux.png' },
+  { name: 'Nginx', logo: '/logo/nginx.webp' },
+  { name: 'Apache', logo: '/logo/apache.png' },
+  { name: 'UniFi', logo: '/logo/unifi.png' },
+  { name: 'Intune', logo: '/logo/intune.jpg', wide: true },
+  { name: 'PaperCut', logo: '/logo/papercut.png' },
+  { name: 'Google Business', logo: '/logo/google.webp' },
+  { name: 'Kotlin', logo: '/logo/kotlin.jpg' },
+  { name: 'Yealink', logo: '/logo/yealink.png' },
+  { name: 'Docker', logo: '/logo/docker.webp', wide: true },
+  { name: 'Python', logo: '/logo/python.webp' },
+  { name: 'nbn', logo: '/logo/nbn.webp', wide: true },
+  { name: 'cPanel', logo: '/logo/cpanel.png' },
 ];
 ---
 
@@ -120,13 +99,18 @@ const technologies = [
           <ul class="tech-list">
             {technologies.map((technology) => (
               <li class="tech-chip">
-                {technology.icon ? (
-                  <svg
-                    class="tech-logo"
-                    viewBox={technology.icon.viewBox}
-                    style={`--brand-color: #${technology.icon?.hex}`}
-                    aria-hidden="true"
-                  ><path d={technology.icon?.path} /></svg>
+                {technology.logo ? (
+                  <span class:list={['tech-logo-box', { 'tech-logo-box--wide': technology.wide }]}>
+                    <img
+                      class="tech-logo"
+                      src={technology.logo}
+                      alt=""
+                      width="18"
+                      height="18"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </span>
                 ) : (
                   <span class="chip-mark" aria-hidden="true">{technology.mark}</span>
                 )}
@@ -382,14 +366,28 @@ const technologies = [
     letter-spacing: -0.07em;
   }
 
+  .tech-logo-box {
+    display: inline-grid;
+    width: 20px;
+    height: 20px;
+    flex: 0 0 20px;
+    place-items: center;
+  }
+
+  .tech-logo-box--wide {
+    width: 26px;
+    flex-basis: 26px;
+  }
+
   .tech-logo {
     display: block;
     width: 18px;
     height: 18px;
-    flex: 0 0 18px;
-    color: var(--brand-color);
-    fill: currentColor;
-    overflow: visible;
+    object-fit: contain;
+  }
+
+  .tech-logo-box--wide .tech-logo {
+    width: 24px;
   }
 
   .ticker-hint {
