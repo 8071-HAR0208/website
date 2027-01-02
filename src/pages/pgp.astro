@@ -1,84 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 
-const PGP_KEY = `-----BEGIN PGP PUBLIC KEY BLOCK-----
-Comment: User ID:	Nix Hartogh <nix@nixie.online>
-Comment: Valid from:	2027/01/02 11:02 AM
-Comment: Type:	384-bit ECDSA (secret key available)
-Comment: Usage:	Signing, Encryption, Certifying User IDs, SSH Authentication
-Comment: Fingerprint:	BFB3 BC49 8B1F 6CBA C848  DD5F 4C9C 55EC B287 4DE9
-
-
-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
-QFnJ72xqLOJs88Ny1dG/rko=
-=pAKE
------END PGP PUBLIC KEY BLOCK-----`;
-
 const FINGERPRINT = 'BFB3 BC49 8B1F 6CBA C848  DD5F 4C9C 55EC B287 4DE9';
 ---
 
@@ -88,7 +10,7 @@ const FINGERPRINT = 'BFB3 BC49 8B1F 6CBA C848  DD5F 4C9C 55EC B287 4DE9';
 >
   <h1>PGP Public Key</h1>
 
-  <p class="intro">My PGP key uses a post-quantum ECC/Kyber hybrid with an RSA-4096 subkey for compatibility. Per ASD guidance, the RSA subkey expires at the end of 2030 and won't be renewed.</p>
+  <p class="intro">My PGP key uses a post-quantum ECC/Kyber hybrid with an RSA-4096 subkey for compatibility. Per NSA guidance, the RSA subkey expires at the end of 2030 and won't be renewed.</p>
   
   <section class="fingerprint-section">
     <p class="label">Fingerprint</p>
@@ -96,16 +18,11 @@ const FINGERPRINT = 'BFB3 BC49 8B1F 6CBA C848  DD5F 4C9C 55EC B287 4DE9';
   </section>
 
   <section class="key-section">
-    <p class="label">Public Key</p>
-    <p>Select the key text below to copy it.</p>
-    <pre id="pgp-key"><code>{PGP_KEY}</code></pre>
-  </section>
-
-  <section class="download-section">
-    <a href="/publickey.asc" download class="download-link">
-      download publickey.asc
+    <a href="/pgp.txt" download class="download-link">
+      download/view pgp key
     </a>
   </section>
+
 </BaseLayout>
 
 <style>
